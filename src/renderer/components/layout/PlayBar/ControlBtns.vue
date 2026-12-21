@@ -1,6 +1,16 @@
 <template>
   <div :class="$style.controlBtn">
     <!-- <common-volume-bar /> -->
+    <button
+      v-if="roamState.active"
+      :class="[$style.titleBtn, $style.dislikeBtn]"
+      aria-label="不喜欢此曲（减少此类推荐并切歌）"
+      @click="handleDislikeRoam"
+    >
+      <svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="84%" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09l-1.6 3.41h3.1l-2.3 5.5 3.6-4.5h-2.9l1.85-3.92C14.71 4.01 16.03 3 17.5 3 20.58 3 23 5.42 23 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+      </svg>
+    </button>
     <button :class="$style.titleBtn" :aria-label="$t('player__add_music_to')" @click="addMusicTo">
       <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" width="90%" viewBox="0 0 512 512" space="preserve">
         <use xlink:href="#icon-add-2" />
@@ -25,6 +35,7 @@ import { ref } from '@common/utils/vueTools'
 import useToggleDesktopLyric from '@renderer/utils/compositions/useToggleDesktopLyric'
 import { musicInfo, playMusicInfo } from '@renderer/store/player/state'
 import { appSetting } from '@renderer/store/setting'
+import { dislikeCurrentRoamMusic, roamState } from '@renderer/core/roam'
 
 export default {
   setup() {
@@ -38,8 +49,13 @@ export default {
       if (!musicInfo.id) return
       isShowAddMusicTo.value = true
     }
+    const handleDislikeRoam = () => {
+      void dislikeCurrentRoamMusic()
+    }
     return {
       appSetting,
+      roamState,
+      handleDislikeRoam,
       isShowAddMusicTo,
       toggleDesktopLyricBtnTitle,
       toggleDesktopLyric,
@@ -95,6 +111,11 @@ export default {
   &:active {
     opacity: 1;
   }
+}
+
+.dislikeBtn {
+  color: #f43f5e !important;
+  opacity: 0.78;
 }
 
 

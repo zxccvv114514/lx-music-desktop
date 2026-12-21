@@ -13,6 +13,9 @@
         <div :class="$style.lyricSpace" />
       </div>
     </transition>
+    <div v-show="!isShowLrcSelectContent" :class="$style.godCommentArea">
+      <GodCommentCard />
+    </div>
     <transition enter-active-class="animated fadeIn" leave-active-class="animated fadeOut">
       <div v-if="isShowLyricProgressSetting" v-show="isStopScroll && !isShowLrcSelectContent" :class="$style.skip">
         <div ref="dom_skip_line" :class="$style.line" />
@@ -56,6 +59,7 @@ import {
 } from '@renderer/store/player/action'
 import { onMounted, onBeforeUnmount, computed, reactive, ref, nextTick, watch } from '@common/utils/vueTools'
 import useLyric from '@renderer/utils/compositions/useLyric'
+import GodCommentCard from './components/GodCommentCard.vue'
 import LyricMenu from './components/LyricMenu.vue'
 import { appSetting } from '@renderer/store/setting'
 import { setLyricOffset } from '@renderer/core/lyric'
@@ -63,6 +67,7 @@ import useSelectAllLrc from './useSelectAllLrc'
 
 export default {
   components: {
+    GodCommentCard,
     LyricMenu,
   },
   setup() {
@@ -198,35 +203,47 @@ export default {
 
 .right {
   flex: 0 0 60%;
+  display: flex;
+  flex-direction: column;
   // padding: 0 30px;
   position: relative;
   transition: flex-basis @transition-normal;
 }
+.godCommentArea {
+  flex: none;
+  padding: 2px 18px 4px;
+  display: flex;
+  justify-content: center;
+}
 .lyric {
   text-align: center;
+  flex: auto;
+  min-height: 0;
   height: 100%;
   overflow: hidden;
   font-size: var(--playDetail-lrc-font-size, 16px);
-  -webkit-mask-image: linear-gradient(transparent 0%, #fff 20%,  #fff 80%, transparent 100%);
+  -webkit-mask-image: linear-gradient(transparent 0%, #fff 18%,  #fff 82%, transparent 100%);
   cursor: grab;
   &.draging {
     cursor: grabbing;
   }
   :global {
     .font-lrc {
-      color: var(--color-450);
+      color: rgba(255, 255, 255, 0.44);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.52);
     }
     .line-content {
-      line-height: 1.2;
-      padding: calc(var(--playDetail-lrc-font-size, 16px) / 2) 1px;
+      line-height: 1.38;
+      padding: calc(var(--playDetail-lrc-font-size, 16px) * 0.58) 4px;
       overflow-wrap: break-word;
-      color: var(--color-450);
+      color: rgba(255, 255, 255, 0.44);
       transition: @transition-normal;
-      transition-property: padding;
+      transition-property: padding, opacity;
 
       .extended {
-        font-size: 0.8em;
-        margin-top: 5px;
+        font-size: 0.78em;
+        margin-top: 6px;
+        opacity: 0.78;
       }
       &.line-mode {
         .font-lrc {
@@ -235,7 +252,9 @@ export default {
         }
       }
       &.line-mode.active .font-lrc, &.font-mode.played .font-lrc {
-        color: var(--color-primary-dark-200);
+        color: #ffffff;
+        font-weight: 600;
+        text-shadow: 0 2px 14px rgba(0, 0, 0, 0.76);
       }
       &.font-mode .extended .font-lrc {
         transition: @transition-slow;
@@ -248,11 +267,12 @@ export default {
           transition-property: font-size;
           font-size: 1em;
           background-repeat: no-repeat;
-          background-color: var(--color-450);
-          background-image: -webkit-linear-gradient(top, var(--color-primary-dark-200), var(--color-primary-dark-200));
+          background-color: rgba(255, 255, 255, 0.46);
+          background-image: -webkit-linear-gradient(top, #ffffff, #ffffff);
           -webkit-text-fill-color: transparent;
           -webkit-background-clip: text;
           background-size: 0 100%;
+          filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.65));
         }
       }
     }

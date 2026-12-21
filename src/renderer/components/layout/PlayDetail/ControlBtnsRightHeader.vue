@@ -95,6 +95,7 @@ const fullscreenExit = () => {
 }
 .header {
   position: relative;
+  z-index: 7;
   flex: 0 0 @height-toolbar;
   -webkit-app-region: drag;
   width: 100%;
@@ -129,7 +130,7 @@ const fullscreenExit = () => {
     button {
       width: 46px;
       height: 30px;
-      color: var(--color-font-label);
+      color: rgba(255, 255, 255, 0.88);
       transition: background-color 0.2s ease-in-out;
 
       &.hover {

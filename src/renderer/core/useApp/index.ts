@@ -15,6 +15,7 @@ import usePlayer from './usePlayer'
 import useSettingSync from './useSettingSync'
 import { useRouter } from '@common/utils/vueRouter'
 import handleListAutoUpdate from './listAutoUpdate'
+import { autoLaunchRoamOnStartup, initRoam } from '@renderer/core/roam'
 
 
 export default () => {
@@ -65,6 +66,11 @@ export default () => {
       initPlayer()
       handleEnvParams(envParams) // 处理传入的启动参数
       void initDeeplink(envParams)
+      void initRoam().then(() => {
+        if (!envParams.deeplink) {
+          void autoLaunchRoamOnStartup()
+        }
+      })
       void initSyncService()
       void initOpenAPI()
       void initStatusbarLyric()

@@ -117,13 +117,13 @@ export default {
 
   button {
     width: 20px;
-    color: var(--color-font);
+    color: rgba(255, 255, 255, 0.88);
   }
 
   .footerLeftControlBtn {
     // width: 18px;
     // height: 18px;
-    opacity: .5;
+    opacity: .68;
     cursor: pointer;
     transition: opacity @transition-normal;
     display: flex;

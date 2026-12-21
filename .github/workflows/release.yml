@@ -42,6 +42,7 @@ jobs:
 
   Windows:
     name: Windows
+    if: github.repository == 'lyswhut/lx-music-desktop'
     runs-on: windows-latest
     # needs: CheckCode
     steps:
@@ -83,6 +84,7 @@ jobs:
 
   Windows_7:
     name: Windows_7
+    if: github.repository == 'lyswhut/lx-music-desktop'
     runs-on: windows-latest
     # needs: CheckCode
     steps:
@@ -131,6 +133,7 @@ jobs:
 
   Mac:
     name: Mac
+    if: github.repository == 'lyswhut/lx-music-desktop'
     runs-on: macos-latest
     # needs: CheckCode
     steps:
@@ -171,6 +174,7 @@ jobs:
 
   Linux:
     name: Linux
+    if: github.repository == 'lyswhut/lx-music-desktop'
     runs-on: ubuntu-latest
     # needs: CheckCode
     steps:

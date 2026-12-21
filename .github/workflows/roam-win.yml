@@ -1,0 +1,82 @@
+name: Build Roam FM Windows
+
+on:
+  push:
+    branches:
+      - '**'
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  IS_CI: 'true'
+  CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+jobs:
+  build-windows:
+    name: Build Windows x64 Setup & Green Portable
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Get npm cache directory
+        shell: pwsh
+        run: echo "NPM_CACHE=$(npm config get cache)" >> $env:GITHUB_ENV
+
+      - name: Setup Node.js 22 & Dependencies
+        env:
+          NPM_CACHE: ${{ env.NPM_CACHE }}
+        uses: ./.github/actions/setup
+
+      - name: Build Electron Bundle
+        run: npm run build
+
+      - name: Package Windows x64 Installer (.exe) & Portable (.7z)
+        shell: pwsh
+        run: |
+          npm run pack:win:setup:x64
+          npm run pack:win:7z:x64
+          Get-ChildItem build\* -Include *.exe, *.7z | Select-Object Name, Length
+
+      - name: Upload Windows Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: lx-music-desktop-roam-win-x64
+          path: |
+            build/*-x64-Setup.exe
+            build/*win_x64-green.7z
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: roam-win-latest
+          target_commitish: ${{ github.sha }}
+          name: 洛雪音乐桌面版 - 全网漫游FM定制版 V3（黄金配比口味引擎 + 全屏沉浸私人电台）
+          body: |
+            全自动免密钥构建的 Windows 电脑版「全网漫游 FM V3 · 黄金配比口味引擎 + 全屏沉浸私人电台」安装包与绿色免安装版：
+            - **V3 黄金配比口味引擎（35% 熟悉舒适区 : 45% 同审美挖新 : 20% 品质破茧）**：
+              - 软先验融合个人歌单与红心收藏，秒切与拉黑即时降权，绝不锁死信息茧房；连续秒切陌生歌自动回升熟悉度至 50%
+              - 拆解粗粒度华语为 **8 维细分审美通道**（古风/国风、华语经典、粤语港乐、欧美流行摇滚、日系燃曲、ACG、独立乐队、影视原声），支持 **古风DJ / 国风电音** 保留与发现，采用亚线性温度轮盘赌防止头部歌手垄断
+              - 屏蔽噪音榜单（俄语/越南/泰语/韩语/直播/有声/儿歌/喊麦/广场舞），破茧探索仅走高审美近邻桥梁与白名单榜单
+            - **关键播放与排重修复**：
+              - **彻底修复播歌中途意外自动切歌**：已播满 5 秒后遇网络抖动交由原生重取直链，不再误杀切歌；自动拦截免费源 30s/60s VIP 试听残片并静默跨源换完整版
+              - **彻底杜绝同歌手连续两首**：全歌手/合唱/括号艺名归一化比对 + 相似追推剔除种子歌手 + 队列重排零相邻共享歌手 + 启动断点续播回填冷却滑窗
+            - **全屏沉浸桌面电台体验**：开屏即漫游直达全屏电台页、下 2 首直链预解析排雷、电台音量呼吸淡入淡出、二次元+自然风景 1:1 均衡高清横屏画报（双缓冲 + Ken Burns 呼吸运镜 + 深夜护眼暗角）、大厂精选神评浮卡与抽屉、无定位天气微粒子、桌面净空画框时钟摆台模式、双击红心追推、一键存高清壁纸至 `Pictures/LXMusicRoam`
+            - **下载指南**：
+              - `*-x64-Setup.exe`：标准 Windows 64 位安装程序（推荐直接下载双击安装）
+              - `*win_x64-green.7z`：绿色便携免安装版（解压即用）
+            - 提交：`${{ github.sha }}`
+            - 分支：`${{ github.ref_name }}`
+          make_latest: true
+          prerelease: false
+          draft: false
+          files: |
+            build/*-x64-Setup.exe
+            build/*win_x64-green.7z
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

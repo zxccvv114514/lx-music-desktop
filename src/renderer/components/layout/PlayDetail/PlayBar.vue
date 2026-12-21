@@ -15,6 +15,17 @@
       <div :class="$style.timeLabel"><span :class="$style.status" style="margin-right: 15px">{{ status }}</span><span>{{ nowPlayTimeStr }}</span><span style="margin: 0 5px;">/</span><span>{{ maxPlayTimeStr }}</span></div>
     </div>
     <div :class="$style.playControl">
+      <div
+        v-if="roamState.active"
+        :class="[$style.playBtn, $style.roamDislikeBtn]"
+        aria-label="不喜欢（减少此类推荐并秒切）"
+        title="不喜欢（减少此类推荐并秒切）"
+        @click="handleDislikeRoam"
+      >
+        <svg version="1.1" xmlns="http://www.w3.org/2000/svg" height="90%" viewBox="0 0 24 24">
+          <path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09l-1.6 3.41h3.1l-2.3 5.5 3.6-4.5h-2.9l1.85-3.92C14.71 4.01 16.03 3 17.5 3 20.58 3 23 5.42 23 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+        </svg>
+      </div>
       <div :class="$style.playBtn" :aria-label="$t('player__prev')" @click="playPrev()">
         <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" height="100%" viewBox="0 0 1024 1024" space="preserve">
           <use xlink:href="#icon-prevMusic" />
@@ -39,10 +50,15 @@
 
 <script setup>
 import { playNext, playPrev, togglePlay } from '@renderer/core/player'
+import { dislikeCurrentRoamMusic, roamState } from '@renderer/core/roam'
 import { status, isPlay } from '@renderer/store/player/state'
 import usePlayProgress from '@renderer/utils/compositions/usePlayProgress'
 
 import ControlBtns from './components/ControlBtns.vue'
+
+const handleDislikeRoam = () => {
+  void dislikeCurrentRoamMusic()
+}
 
 const {
   nowPlayTimeStr,
@@ -58,10 +74,13 @@ const {
 @import '@renderer/assets/styles/layout.less';
 
 .footer {
+  position: relative;
+  z-index: 3;
   flex: 0 0 100px;
   overflow: hidden;
   display: flex;
   align-items: center;
+  color: rgba(255, 255, 255, 0.9);
 }
 .footerLeft {
   flex: auto;
@@ -111,7 +130,7 @@ const {
   justify-content: flex-end;
   align-items: center;
   padding: 0 25px;
-  color: var(--color-button-font);
+  color: rgba(255, 255, 255, 0.92);
 }
 .playBtn {
   height: 40%;
@@ -120,7 +139,7 @@ const {
   flex: none;
   // transition: @transition-normal;
   // transition-property: color;
-  color: var(--color-button-font);
+  color: rgba(255, 255, 255, 0.92);
   transition: opacity 0.2s ease;
   opacity: 1;
   cursor: pointer;
@@ -138,6 +157,11 @@ const {
   &:active {
     opacity: 0.6;
   }
+}
+
+.roamDislikeBtn {
+  color: #fb7185 !important;
+  margin-right: 4px;
 }
 
 </style>

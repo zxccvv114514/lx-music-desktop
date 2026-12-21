@@ -20,6 +20,7 @@ import { getRandom } from '@renderer/utils/index'
 import { addListMusics, removeListMusics } from '@renderer/store/list/action'
 import { loveList } from '@renderer/store/list/state'
 import { addDislikeInfo } from '@renderer/core/dislikeList'
+import { fadeOutForTransition, prepareFadeIn } from '@renderer/core/roam/audioFade'
 // import { checkMusicFileAvailable } from '@renderer/utils/music'
 
 let gettingUrlId = ''
@@ -376,6 +377,9 @@ const handlePlayNext = (playMusicInfo: LX.Player.PlayMusicInfo) => {
  */
 export const playNext = async(isAutoToggle = false): Promise<void> => {
   console.log('skip next', isAutoToggle)
+  if (!isAutoToggle && isPlay.value) {
+    await fadeOutForTransition(240)
+  }
   if (tempPlayList.length) { // 如果稍后播放列表存在歌曲则直接播放改列表的歌曲
     const playMusicInfo = tempPlayList[0]
     removeTempPlayList(0)
@@ -489,6 +493,9 @@ export const playNext = async(isAutoToggle = false): Promise<void> => {
  * 上一曲
  */
 export const playPrev = async(isAutoToggle = false): Promise<void> => {
+  if (!isAutoToggle && isPlay.value) {
+    await fadeOutForTransition(240)
+  }
   if (playMusicInfo.musicInfo == null) {
     handleToggleStop()
     return
@@ -613,8 +620,11 @@ export const stop = () => {
 export const togglePlay = () => {
   window.lx.isPlayedStop &&= false
   if (isPlay.value) {
-    pause()
+    void fadeOutForTransition(260).then(() => {
+      if (isPlay.value) pause()
+    })
   } else {
+    prepareFadeIn()
     play()
   }
 }
